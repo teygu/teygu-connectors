@@ -1,0 +1,41 @@
+# TEYGU Connectors & OpenAPI 3.1 Contract
+
+Zero-dependency client connectors, Nginx Shadow Mode configuration, and the public OpenAPI 3.1 specification for integrating backend services with **TEYGU Shield** (`/v1/evaluate`) and **TEYGU Enforcer** (`/enforcer/v1/*`).
+
+All connectors default to **fail-closed** behavior: if the sidecar is unreachable, returns a non-`ALLOW` decision, emits a `shadow_only` response, or fails cryptographic signature verification, the guarded operation is rejected before execution.
+
+## Contents
+
+| Path | Language / Target | Purpose |
+| --- | --- | --- |
+| [`nginx/nginx_shadow_pilot.conf`](./nginx/nginx_shadow_pilot.conf) | Nginx | Level 1 zero-code Shadow Mode traffic mirror (`/v1/shadow/mirror`) with zero latency impact on live traffic. |
+| [`rust/rust_axum_shield.rs`](./rust/rust_axum_shield.rs) | Rust (`#![forbid(unsafe_code)]`) | Axum/Reqwest HMAC-SHA256 (`X-Teygu-Client-Mac`) fail-closed authorization gate. |
+| [`node/nodejs_express_shield.js`](./node/nodejs_express_shield.js) | Node.js 18+ (`node:crypto`) | Zero-dependency Express middleware with built-in single-chunk BLAKE3, Ed25519 Shield + Detached Witness dual-signature verification, audience/intent/expiry binding, and in-process replay rejection. |
+| [`java/TeyguShieldGuard.java`](./java/TeyguShieldGuard.java) | Java 17+ / Spring Boot | Zero-dependency `javax.crypto.Mac` (`HmacSHA256`) fail-closed permit requester. |
+| [`openapi/shield-test-api.openapi.json`](./openapi/shield-test-api.openapi.json) | OpenAPI 3.1 | Public contract for the synthetic sandbox API and customer trial endpoints. |
+| [`examples/verify_live_sandbox.sh`](./examples/verify_live_sandbox.sh) | POSIX `sh` + `curl` | End-to-end live test against `https://api.teygu.com/api/trial/*` (`201` -> `ALLOW` / `BLOCK` -> `204` -> `401`). |
+
+## Quickstart: Test the Live Sandbox in 5 Seconds
+
+No account or API key registration is required for synthetic sandbox tests:
+
+```bash
+chmod +x examples/verify_live_sandbox.sh
+./examples/verify_live_sandbox.sh
+```
+
+You can also test all 12 built-in controls and custom rules interactively in the browser at [teygu.com/en/trial](https://teygu.com/en/trial).
+
+## Production Multi-Worker Note
+
+Client middleware (such as `nodejs_express_shield.js`) validates Ed25519 signatures, expiry, audience, and in-process permit reuse. In clustered or multi-worker deployments, route the actual outbound payment, HTTP egress, or vault signing call through `teygu-enforcer` (`/enforcer/v1/http`, `/enforcer/v1/mcp`, or `/enforcer/v1/sign`) so single-use permit consumption (`verify_and_consume_once`) is enforced atomically across workers and raw secrets never enter application memory.
+
+## Documentation & Links
+
+- Developer Guide: [teygu.com/en/integration](https://teygu.com/en/integration)
+- Full API Reference: [teygu.com/en/api-docs](https://teygu.com/en/api-docs)
+- Signed Enforcer Binaries: [api.teygu.com/api/customer/enforcer/portal?lang=en](https://api.teygu.com/api/customer/enforcer/portal?lang=en)
+
+## License
+
+MIT License (see [`LICENSE`](./LICENSE)).

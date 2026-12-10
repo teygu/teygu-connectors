@@ -1,0 +1,1362 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TEYGU isolated trial API",
+    "version": "2026-12-01",
+    "description": "TEYGU isolated sandbox. Anonymous tgt_ keys: 30 minutes / 30 requests, restart invalidates them. Registered customer tgk_ keys: 30 days, 3 active keys, shared account quota 100 evaluation attempts per UTC day; durable across restarts. Both access only 12 built-in synthetic control scenarios plus 1 isolated custom sector rule (13 options total), never the customer network or production execution. 2 concurrent sandbox processes, 6-second fixture / 8-second HTTP timeout. No full API keys or passwords retained. Customer sessions: HttpOnly, Secure, SameSite=Strict cookies with 12-hour expiry. Customer key and recovery secrets are shown once. Decision metadata retained for 30 days; failed attempts also consume quota. Browser origins are limited to https://teygu.com and https://www.teygu.com.",
+    "x-customer-contract": "2026-12-02"
+  },
+  "servers": [
+    {
+      "url": "https://api.teygu.com"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "trialKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "tgt_UUID"
+      },
+      "customerKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "tgk_ + 64 random hex characters"
+      },
+      "customerSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "teygu_session"
+      }
+    }
+  },
+  "paths": {
+    "/api/trial/keys": {
+      "post": {
+        "summary": "Issue anonymous temporary key",
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "key",
+                    "expires_at",
+                    "remaining"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "type": "integer"
+                    },
+                    "remaining": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Revoke key",
+        "security": [
+          {
+            "trialKey": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Key revoked, including already revoked keys"
+          },
+          "400": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trial/evaluate": {
+      "post": {
+        "summary": "Evaluate isolated product scenario",
+        "security": [
+          {
+            "trialKey": []
+          },
+          {
+            "customerKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "sandbox",
+                    "execution_authorized",
+                    "request_id",
+                    "scenario",
+                    "variant",
+                    "decision",
+                    "allowed",
+                    "reason",
+                    "control",
+                    "observations",
+                    "remaining",
+                    "contract_version",
+                    "engine_version"
+                  ],
+                  "properties": {
+                    "sandbox": {
+                      "const": true
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    },
+                    "decision": {
+                      "enum": [
+                        "ALLOW",
+                        "BLOCK",
+                        "ALERT"
+                      ]
+                    },
+                    "allowed": {
+                      "type": "boolean"
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "scenario": {
+                      "enum": [
+                        "transaction",
+                        "accounting",
+                        "agent",
+                        "egress",
+                        "crypto",
+                        "release",
+                        "upload",
+                        "b2b-replay",
+                        "b2b-quota",
+                        "witness",
+                        "canary",
+                        "pilot"
+                      ]
+                    },
+                    "variant": {
+                      "enum": [
+                        "positive",
+                        "negative"
+                      ]
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "control": {
+                      "type": "string"
+                    },
+                    "observations": {
+                      "type": "object"
+                    },
+                    "remaining": {
+                      "type": "integer"
+                    },
+                    "contract_version": {
+                      "const": "2026-12-01"
+                    },
+                    "engine_version": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "scenario": {
+                    "type": "string",
+                    "enum": [
+                      "transaction",
+                      "accounting",
+                      "agent",
+                      "egress",
+                      "crypto",
+                      "release",
+                      "upload",
+                      "b2b-replay",
+                      "b2b-quota",
+                      "witness",
+                      "canary",
+                      "pilot",
+                      "custom"
+                    ],
+                    "default": "transaction"
+                  },
+                  "variant": {
+                    "type": "string",
+                    "enum": [
+                      "positive",
+                      "negative"
+                    ],
+                    "default": "positive"
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000,
+                    "default": 250
+                  },
+                  "custom_capability": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 48,
+                    "pattern": "^[a-z0-9._-]{3,48}$"
+                  },
+                  "custom_limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "custom_tainted": {
+                    "type": "boolean"
+                  },
+                  "custom_taint_policy": {
+                    "type": "string",
+                    "enum": [
+                      "block",
+                      "step_up",
+                      "allow_clean"
+                    ]
+                  },
+                  "custom_query": {
+                    "type": "string",
+                    "maxLength": 160
+                  }
+                },
+                "if": {
+                  "properties": {
+                    "scenario": {
+                      "const": "custom"
+                    }
+                  },
+                  "required": [
+                    "scenario"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "amount": {
+                      "maximum": 1000000
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "amount": {
+                      "maximum": 10000
+                    },
+                    "custom_capability": false,
+                    "custom_limit": false,
+                    "custom_tainted": false,
+                    "custom_taint_policy": false,
+                    "custom_query": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trial/scenarios": {
+      "get": {
+        "summary": "List supported scenarios",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trial/openapi.json": {
+      "get": {
+        "summary": "Read published OpenAPI contract",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected; no execution authorization",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customer/register": {
+      "post": {
+        "summary": "Create a sandbox customer account; returns one-time recovery_code and session cookie",
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid credentials or session"
+          },
+          "403": {
+            "description": "Untrusted browser origin"
+          },
+          "409": {
+            "description": "Username unavailable, active-key limit or idempotency conflict"
+          },
+          "429": {
+            "description": "Request or daily quota reached"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 40,
+                    "pattern": "^[a-zA-Z0-9_.-]+$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 128
+                  },
+                  "org": {
+                    "type": "string",
+                    "maxLength": 140
+                  }
+                },
+                "required": [
+                  "username",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customer/login": {
+      "post": {
+        "summary": "Sign in; sets a 12-hour HttpOnly session cookie",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid credentials or session"
+          },
+          "403": {
+            "description": "Untrusted browser origin"
+          },
+          "409": {
+            "description": "Username unavailable, active-key limit or idempotency conflict"
+          },
+          "429": {
+            "description": "Request or daily quota reached"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "username",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customer/logout": {
+      "post": {
+        "summary": "Revoke the current session and clear the cookie",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid credentials or session"
+          },
+          "403": {
+            "description": "Untrusted browser origin"
+          },
+          "409": {
+            "description": "Username unavailable, active-key limit or idempotency conflict"
+          },
+          "429": {
+            "description": "Request or daily quota reached"
+          }
+        }
+      }
+    },
+    "/api/customer/recover": {
+      "post": {
+        "summary": "Recover with the one-time code; revoke all old sessions and keys and rotate the recovery code",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid credentials or session"
+          },
+          "403": {
+            "description": "Untrusted browser origin"
+          },
+          "409": {
+            "description": "Username unavailable, active-key limit or idempotency conflict"
+          },
+          "429": {
+            "description": "Request or daily quota reached"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "username": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 128
+                  },
+                  "recovery_code": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "username",
+                  "password",
+                  "recovery_code"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customer/password": {
+      "post": {
+        "summary": "Change password, revoke all old keys and sessions, and rotate recovery code",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid credentials or session"
+          },
+          "403": {
+            "description": "Untrusted browser origin"
+          },
+          "409": {
+            "description": "Username unavailable, active-key limit or idempotency conflict"
+          },
+          "429": {
+            "description": "Request or daily quota reached"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "current_password": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "current_password",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customer/me": {
+      "get": {
+        "summary": "Get current customer, quota, key metadata and last 25 decisions",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid credentials or session"
+          },
+          "403": {
+            "description": "Untrusted browser origin"
+          },
+          "409": {
+            "description": "Username unavailable, active-key limit or idempotency conflict"
+          },
+          "429": {
+            "description": "Request or daily quota reached"
+          }
+        }
+      }
+    },
+    "/api/customer/keys": {
+      "post": {
+        "summary": "Create a 30-day sandbox key; full key is returned only once",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid credentials or session"
+          },
+          "403": {
+            "description": "Untrusted browser origin"
+          },
+          "409": {
+            "description": "Username unavailable, active-key limit or idempotency conflict"
+          },
+          "429": {
+            "description": "Request or daily quota reached"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customer/keys/{id}": {
+      "delete": {
+        "summary": "Permanently revoke a key owned by the authenticated customer",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid credentials or session"
+          },
+          "403": {
+            "description": "Untrusted browser origin"
+          },
+          "409": {
+            "description": "Username unavailable, active-key limit or idempotency conflict"
+          },
+          "429": {
+            "description": "Request or daily quota reached"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/pilot-requests": {
+      "post": {
+        "summary": "Submit a pilot request with a UUIDv4 idempotency key; contact data retained for 30 days",
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Invalid credentials or session"
+          },
+          "403": {
+            "description": "Untrusted browser origin"
+          },
+          "409": {
+            "description": "Username unavailable, active-key limit or idempotency conflict"
+          },
+          "429": {
+            "description": "Request or daily quota reached"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "request_id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "org": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "request_id",
+                  "name",
+                  "org",
+                  "email",
+                  "note"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customer/admin": {
+      "get": {
+        "summary": "Operator-only customer summary and pilot requests; ordinary customers receive 403",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operator data"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Operator role required"
+          }
+        }
+      }
+    },
+    "/api/customer/admin/pilots/{reference}": {
+      "post": {
+        "summary": "Operator-only pilot workflow status update",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "new",
+                      "contacted",
+                      "closed"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Status saved"
+          },
+          "403": {
+            "description": "Operator role required"
+          },
+          "404": {
+            "description": "Pilot not found"
+          }
+        }
+      }
+    }
+  }
+}

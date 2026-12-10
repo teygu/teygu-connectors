@@ -29,7 +29,7 @@ You can also test all 13 built-in controls (including autonomous & robotic teleo
 
 ## Production Multi-Worker Note
 
-Client middleware (such as `nodejs_express_shield.js`) validates Ed25519 signatures, expiry, audience, and in-process permit reuse. In clustered or multi-worker deployments, route the actual outbound payment, HTTP egress, or vault signing call through `teygu-enforcer` (`/enforcer/v1/http`, `/enforcer/v1/mcp`, or `/enforcer/v1/sign`) so single-use permit consumption (`verify_and_consume_once`) is enforced atomically across workers and raw secrets never enter application memory.
+Client middleware (such as `nodejs_express_shield.js`) validates Ed25519 signatures, expiry, audience, and in-process permit reuse. In clustered, multi-worker, or strict post-quantum deployments, route the actual outbound payment, HTTP egress, MCP tool call, or vault signing call through `teygu-enforcer` (`/enforcer/v1/http`, `/enforcer/v1/mcp`, or `/enforcer/v1/sign`) so single-use permit consumption and conjunctive `Ed25519 + NIST FIPS 204 ML-DSA-65` verification across both `teygu-shield` and `teygu-witness` (`verify_and_consume_once_hybrid`) are enforced atomically across workers and raw secrets never enter application memory.
 
 ## Documentation & Links
 

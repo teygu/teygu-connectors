@@ -3,7 +3,7 @@
   "info": {
     "title": "TEYGU isolated trial API",
     "version": "2026-12-01",
-    "description": "TEYGU isolated sandbox. Anonymous tgt_ keys: 30 minutes / 30 requests, restart invalidates them. Registered customer tgk_ keys: 30 days, 3 active keys, shared account quota 100 evaluation attempts per UTC day; durable across restarts. Both access only 12 built-in synthetic control scenarios plus 1 isolated custom sector rule (13 options total), never the customer network or production execution. 2 concurrent sandbox processes, 6-second fixture / 8-second HTTP timeout. No full API keys or passwords retained. Customer sessions: HttpOnly, Secure, SameSite=Strict cookies with 12-hour expiry. Customer key and recovery secrets are shown once. Decision metadata retained for 30 days; failed attempts also consume quota. Browser origins are limited to https://teygu.com and https://www.teygu.com.",
+    "description": "TEYGU isolated sandbox. Anonymous tgt_ keys: 30 minutes / 30 requests, restart invalidates them. Registered customer tgk_ keys: 30 days, 3 active keys, shared account quota 100 evaluation attempts per UTC day; durable across restarts. Both access only 13 built-in synthetic control scenarios plus 1 isolated custom sector rule (14 options total), never the customer network or production execution. 2 concurrent sandbox processes, 6-second fixture / 8-second HTTP timeout. No full API keys or passwords retained. Customer sessions: HttpOnly, Secure, SameSite=Strict cookies with 12-hour expiry. Customer key and recovery secrets are shown once. Decision metadata retained for 30 days; failed attempts also consume quota. Browser origins are limited to https://teygu.com and https://www.teygu.com.",
     "x-customer-contract": "2026-12-02"
   },
   "servers": [
@@ -355,6 +355,7 @@
                     },
                     "scenario": {
                       "enum": [
+                        "robotics",
                         "transaction",
                         "accounting",
                         "agent",
@@ -366,7 +367,8 @@
                         "b2b-quota",
                         "witness",
                         "canary",
-                        "pilot"
+                        "pilot",
+                        "custom"
                       ]
                     },
                     "variant": {
@@ -515,6 +517,7 @@
                   "scenario": {
                     "type": "string",
                     "enum": [
+                      "robotics",
                       "transaction",
                       "accounting",
                       "agent",

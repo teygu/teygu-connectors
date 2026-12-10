@@ -15,30 +15,51 @@ if [ -z "$TOKEN" ]; then
 fi
 echo "   Temporary key issued (30 min TTL, synthetic data only)."
 
-echo "2. Running valid transaction example (expecting ALLOW)..."
+echo "2. Running autonomous & robotic teleop check within 40 Nm cap (expecting ALLOW)..."
+curl -fsS -X POST "$BASE_URL/api/trial/evaluate" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"scenario":"robotics","variant":"positive","amount":25}'
+echo ""
+
+echo "3. Running over-limit 85 Nm + camera-tainted teleop replay check (expecting BLOCK)..."
+curl -fsS -X POST "$BASE_URL/api/trial/evaluate" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"scenario":"robotics","variant":"negative","amount":85}'
+echo ""
+
+echo "4. Running valid transaction example (expecting ALLOW)..."
 curl -fsS -X POST "$BASE_URL/api/trial/evaluate" \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"scenario":"transaction","variant":"positive","amount":250}'
 echo ""
 
-echo "3. Running cap-violation example (expecting BLOCK)..."
+echo "5. Running cap-violation example (expecting BLOCK)..."
 curl -fsS -X POST "$BASE_URL/api/trial/evaluate" \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"scenario":"transaction","variant":"negative","amount":1001}'
 echo ""
 
-echo "4. Revoking temporary key (expecting HTTP 204)..."
+echo "6. Running transitive multi-agent taint example (expecting BLOCK)..."
+curl -fsS -X POST "$BASE_URL/api/trial/evaluate" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"scenario":"agent","variant":"negative"}'
+echo ""
+
+echo "7. Revoking temporary key (expecting HTTP 204)..."
 CODE_REV="$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE \
   "$BASE_URL/api/trial/keys" \
   -H "Authorization: Bearer $TOKEN")"
 echo "   Revoke status: HTTP $CODE_REV"
 
-echo "5. Verifying revoked key rejection (expecting HTTP 401)..."
+echo "8. Verifying revoked key rejection (expecting HTTP 401)..."
 CODE_AFTER="$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
   "$BASE_URL/api/trial/evaluate" \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
-  -d '{"scenario":"transaction","variant":"positive","amount":250}')"
+  -d '{"scenario":"robotics","variant":"positive","amount":25}')"
 echo "   Post-revocation status: HTTP $CODE_AFTER"

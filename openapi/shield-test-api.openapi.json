@@ -1360,6 +1360,293 @@
           }
         }
       }
+    },
+    "/api/customer/delete": {
+      "post": {
+        "summary": "Permanently delete the authenticated customer account, sessions, sandbox keys, and decision history (KVKK erasure)",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "current_password"
+                ],
+                "properties": {
+                  "current_password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Account permanently deleted and session cookie cleared",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "deleted"
+                  ],
+                  "properties": {
+                    "deleted": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required or invalid current password"
+          },
+          "403": {
+            "description": "Untrusted browser origin or protected administrator account"
+          },
+          "422": {
+            "description": "Malformed request schema"
+          },
+          "429": {
+            "description": "Rate limit reached"
+          },
+          "503": {
+            "description": "Service temporarily unavailable"
+          }
+        }
+      }
+    },
+    "/api/contact-requests": {
+      "post": {
+        "summary": "Submit a KVKK data-subject request or general contact inquiry with a UUIDv4 idempotency key; retained for 30 days",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "request_id",
+                  "category",
+                  "name",
+                  "email",
+                  "message"
+                ],
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "kvkk_erasure",
+                      "kvkk_info",
+                      "general"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "email": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 160
+                  },
+                  "subject_ref": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1200
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Request recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "reference"
+                  ],
+                  "properties": {
+                    "reference": {
+                      "type": "string",
+                      "pattern": "^TK-[0-9a-f-]{36}$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request fields"
+          },
+          "409": {
+            "description": "Idempotency request_id conflict with different payload"
+          },
+          "413": {
+            "description": "Payload exceeds 8 KiB limit"
+          },
+          "422": {
+            "description": "Malformed request schema"
+          },
+          "429": {
+            "description": "Client rate limit or daily contact quota reached"
+          },
+          "503": {
+            "description": "Service temporarily unavailable"
+          }
+        }
+      }
+    },
+    "/api/customer/enforcer/portal": {
+      "get": {
+        "summary": "Serve the bilingual Enforcer Download Portal HTML shell",
+        "security": [],
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "tr",
+                "en"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Portal HTML page"
+          }
+        }
+      }
+    },
+    "/api/customer/enforcer/downloads": {
+      "get": {
+        "summary": "Return Ed25519-verified teygu-enforcer release index metadata and SHA-256 digests",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified Enforcer release index",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "application",
+                    "version",
+                    "publisher_pubkey_hex",
+                    "files",
+                    "engine_included"
+                  ],
+                  "properties": {
+                    "application": {
+                      "const": "teygu-enforcer"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "publisher_pubkey_hex": {
+                      "type": "string"
+                    },
+                    "files": {
+                      "type": "object"
+                    },
+                    "engine_included": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Active customer session cookie required"
+          },
+          "503": {
+            "description": "Release distribution directory unavailable"
+          }
+        }
+      }
+    },
+    "/api/customer/enforcer/downloads/{name}": {
+      "get": {
+        "summary": "Download an Ed25519- and SHA-256-verified teygu-enforcer archive or signature artifact",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "teygu-enforcer-linux-x86_64.tar.gz",
+                "teygu-enforcer-macos-arm64.tar.gz",
+                "teygu-enforcer-windows-x86_64.zip",
+                "KURULUM-TR.txt",
+                "README-WINDOWS.txt",
+                "README.txt",
+                "release-index.json",
+                "release-index.sig",
+                "publisher.pub"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified binary or signature artifact"
+          },
+          "401": {
+            "description": "Active customer session cookie required"
+          },
+          "404": {
+            "description": "Artifact name not in allowlist"
+          },
+          "429": {
+            "description": "Concurrent download slot limit reached"
+          },
+          "503": {
+            "description": "Artifact integrity or directory check failed"
+          }
+        }
+      }
     }
   }
 }

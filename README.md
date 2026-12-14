@@ -8,6 +8,7 @@ All connectors default to **fail-closed** behavior: if the sidecar is unreachabl
 
 | Path | Language / Target | Purpose |
 | --- | --- | --- |
+| [`banking/enforcer_iso20022_ha_gateway.json`](./banking/enforcer_iso20022_ha_gateway.json) | Zero-Code Reverse Proxy (`teygu-enforcer gateway`) | Declarative REST JSON + `ISO 20022 XML (pain.001 & pacs.008)` financial reverse-proxy config with exact minor-unit decimal math, batch `CtrlSum` anti-smuggling, active-active HA cluster sync (`teygu-enforcer coordinator`), and offline 4-Eyes `Ed25519 + ML-DSA-65` holds (verified live against open-source `TigerBeetle v0.18.1` double-entry accounting). |
 | [`nginx/nginx_shadow_pilot.conf`](./nginx/nginx_shadow_pilot.conf) | Nginx | Level 1 zero-code Shadow Mode traffic mirror (`/v1/shadow/mirror`) with zero latency impact on live traffic. |
 | [`rust/rust_axum_shield.rs`](./rust/rust_axum_shield.rs) | Rust (`#![forbid(unsafe_code)]`) | Axum/Reqwest HMAC-SHA256 (`X-Teygu-Client-Mac`) fail-closed authorization gate. |
 | [`rust/robotics_teleop_enforcer.rs`](./rust/robotics_teleop_enforcer.rs) | Rust (`#![forbid(unsafe_code)]`) | Fail-closed edge connector for `robotics.teleop_actuate`: binds multi-agent `trace_id`, enforces physical torque caps (`<= 40 Nm`), and requires a co-signed single-use permit before actuation. |

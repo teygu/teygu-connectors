@@ -1,0 +1,91 @@
+{
+  "mode": "enforce",
+  "audience": "iso20022-core-banking-ha",
+  "vault_root": {
+    "kind": "key_file",
+    "path": "secrets/vault-master.key"
+  },
+  "persist_vault_identities": true,
+  "client_auth": {
+    "kind": "bearer_token",
+    "secret_file": "secrets/client-bearer.token"
+  },
+  "policy_file": "policy.json",
+  "credentials": [
+    {
+      "alias": "core_banking_mtls_token",
+      "kind": "bearer_token",
+      "secret_file": "secrets/upstream-api.token"
+    }
+  ],
+  "pinned_upstreams": [
+    "127.0.0.1:9400"
+  ],
+  "cluster": {
+    "coordinator_url": "http://127.0.0.1:8940",
+    "node_id": "gateway-node-a",
+    "secret_file": "secrets/cluster-hmac.key",
+    "timeout_ms": 2500
+  },
+  "gateway": {
+    "upstream_origin": "http://127.0.0.1:9400",
+    "credential_alias": "core_banking_mtls_token",
+    "cef_log_path": "audit/banking-ha.cef.log",
+    "routes": [
+      {
+        "name": "account_balance_read",
+        "method": "GET",
+        "path_prefix": "/api/v1/accounts/",
+        "format": "passthrough_readonly"
+      },
+      {
+        "name": "rest_json_transfers",
+        "method": "POST",
+        "exact_path": "/api/v1/transfers",
+        "format": "json",
+        "amount_format": "decimal",
+        "decimal_scale": 2,
+        "amount_field": "amount",
+        "currency_field": "currency",
+        "debtor_account_field": "debtor_account",
+        "creditor_account_field": "creditor_account",
+        "idempotency_field": "idempotency_key",
+        "require_idempotency_key": true,
+        "allowed_currencies": ["TRY", "EUR", "USD"],
+        "max_single_minor": "5000000",
+        "max_window_minor": "10000000",
+        "window_seconds": 86400,
+        "step_up_threshold_minor": "2000000",
+        "block_when_tainted": true
+      },
+      {
+        "name": "iso20022_pacs008_interbank",
+        "method": "POST",
+        "exact_path": "/iso20022/pacs.008",
+        "format": "iso20022_xml",
+        "decimal_scale": 2,
+        "require_idempotency_key": true,
+        "allowed_currencies": ["TRY", "EUR", "USD"],
+        "max_single_minor": "25000000",
+        "max_window_minor": "50000000",
+        "window_seconds": 86400,
+        "step_up_threshold_minor": "5000000",
+        "block_when_tainted": true
+      },
+      {
+        "name": "iso20022_pain001_corporate_batch",
+        "method": "POST",
+        "exact_path": "/iso20022/pain.001",
+        "format": "iso20022_xml",
+        "decimal_scale": 2,
+        "require_idempotency_key": true,
+        "allowed_currencies": ["TRY", "EUR", "USD"],
+        "max_single_minor": "25000000",
+        "max_window_minor": "50000000",
+        "window_seconds": 86400,
+        "step_up_threshold_minor": "5000000",
+        "block_when_tainted": true
+      }
+    ]
+  }
+}

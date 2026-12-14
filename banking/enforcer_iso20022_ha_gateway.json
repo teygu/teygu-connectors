@@ -1,5 +1,6 @@
 {
   "mode": "enforce",
+  "license_file": "license.json",
   "audience": "iso20022-core-banking-ha",
   "vault_root": {
     "kind": "key_file",

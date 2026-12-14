@@ -518,6 +518,7 @@
                     "type": "string",
                     "enum": [
                       "robotics",
+                      "iso20022",
                       "transaction",
                       "accounting",
                       "agent",
@@ -1594,6 +1595,9 @@
           "401": {
             "description": "Active customer session cookie required"
           },
+          "403": {
+            "description": "Binary download requires 30-day Pilot or Enterprise approval (pilot_approval_required)"
+          },
           "503": {
             "description": "Release distribution directory unavailable"
           }
@@ -1636,6 +1640,9 @@
           "401": {
             "description": "Active customer session cookie required"
           },
+          "403": {
+            "description": "Binary download requires 30-day Pilot or Enterprise approval (pilot_approval_required)"
+          },
           "404": {
             "description": "Artifact name not in allowlist"
           },
@@ -1644,6 +1651,63 @@
           },
           "503": {
             "description": "Artifact integrity or directory check failed"
+          }
+        }
+      }
+    },
+    "/api/customer/admin/downloads/{username}": {
+      "post": {
+        "summary": "Grant or revoke time-bounded 30-day Pilot binary download entitlement (admin only)",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 40
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "days"
+                ],
+                "properties": {
+                  "days": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 365
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated customer download entitlement"
+          },
+          "401": {
+            "description": "Admin session required"
+          },
+          "403": {
+            "description": "Admin role required"
+          },
+          "404": {
+            "description": "Customer not found"
           }
         }
       }
